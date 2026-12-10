@@ -13,8 +13,8 @@ The application is configured via environment variables.
 | Variable | Description | Default / Requirement
 
 | `APACHE_SERVER_NAME`
-| The domain which should be updated. This sets the Apache `ServerName` directive and the domain must be available/resolvable.
-| *Required*
+| Host name under which the update endpoint is reached, e.g. `update.ip.example.com`. Sets the Apache `ServerName` directive and suppresses Apache's startup warning about it. It is _not_ the domain that gets updated -- routers pass that in the `domain` parameter of each request. Only letters, digits, `.`, `-`, `_` and `:` are accepted; an invalid value is skipped with a warning.
+| Optional (recommended)
 
 | `OWNDYNDNS_USERNAME`
 | Username used for the generated `.env` file authentication.
@@ -76,9 +76,14 @@ services:
     restart: unless-stopped
     ports:
       - "8080:80"
+    volumes:
+      # Keeps log.json across container re-creation (optional)
+      - owndyndns-data:/app/data
     environment:
-      # --- Application Settings (Required) ---
+      # --- Apache Settings (Optional) ---
       - APACHE_SERVER_NAME=update.ip.example.com
+
+      # --- Application Settings (Required) ---
       - OWNDYNDNS_USERNAME=admin
       - OWNDYNDNS_PASSWORD=secret_password
       - NETCUP_APIKEY=12345abcdef
@@ -88,6 +93,9 @@ services:
       # --- PHP Settings (Optional Examples) ---
       - PHP_DATE_TIMEZONE=Europe/Berlin
       - PHP_MEMORY_LIMIT=256M
+
+volumes:
+  owndyndns-data:
 ----
 
 == Update examples
